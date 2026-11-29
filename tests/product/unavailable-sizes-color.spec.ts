@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, PRODUCTS } from '../../pom';
+import { test, expect, PRODUCTS, xp } from '../../pom';
 
 test.describe('Страница товара', () => {
   test('Недоступные размеры и цвет', async ({ page, productPage }) => {
@@ -31,7 +31,7 @@ test.describe('Страница товара', () => {
     await expect(productPage.h1).toContainText('темно-синя');
     // В Firefox подпись цвета иногда остаётся скрытой (display) сразу после клика по цвету — проверяем наличие в DOM,
     // а выбранный цвет подтверждает активный элемент карусели ниже.
-    await expect(page.getByText('Колір: синій')).toBeAttached();
+    await expect(page.locator(xp.byText('Колір: синій'))).toBeAttached();
     await expect(productPage.activeColor).toHaveAttribute('href', new URL(navyDress.url).pathname);
     await expect(productPage.sizes).toHaveText(navyDress.sizes);
   });

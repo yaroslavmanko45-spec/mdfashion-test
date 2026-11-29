@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { button, byText, hasClass, lit } from './xpath';
 
 /** Карточка товара: /store/<slug>. */
 export class ProductPage extends BasePage {
@@ -47,39 +48,39 @@ export class ProductPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.h1 = page.locator('h1');
-    this.productTitle = page.locator('h1.product_title');
-    this.priceCurrent = page.locator('.price_current').first();
-    this.oldPrice = page.locator('.old_price');
+    this.h1 = page.locator('xpath=//h1');
+    this.productTitle = page.locator(`xpath=//h1[${hasClass('product_title')}]`);
+    this.priceCurrent = page.locator(`xpath=//*[${hasClass('price_current')}]`).first();
+    this.oldPrice = page.locator(`xpath=//*[${hasClass('old_price')}]`);
 
-    this.sizes = page.locator('.product_size_button');
-    this.sizesTitle = page.locator('.product_sizes_block .product_info_title');
-    this.activeSizes = page.locator('.product_sizes_block .product_size_button.active');
-    this.sizeError = page.locator('.product_last_label_error');
+    this.sizes = page.locator(`xpath=//*[${hasClass('product_size_button')}]`);
+    this.sizesTitle = page.locator(`xpath=//*[${hasClass('product_sizes_block')}]//*[${hasClass('product_info_title')}]`);
+    this.activeSizes = page.locator(`xpath=//*[${hasClass('product_sizes_block')}]//*[${hasClass('product_size_button')}][${hasClass('active')}]`);
+    this.sizeError = page.locator(`xpath=//*[${hasClass('product_last_label_error')}]`);
 
-    this.addToCartButton = page.locator('button.add_to_cart_product_btn');
-    this.addedToCartMessage = page.getByText('Додано в кошик').first();
+    this.addToCartButton = page.locator(`xpath=//button[${hasClass('add_to_cart_product_btn')}]`);
+    this.addedToCartMessage = page.locator(byText('Додано в кошик')).first();
 
-    this.breadcrumbs = page.locator('ul.breadcrumb');
-    this.breadcrumbItems = this.breadcrumbs.locator('li');
+    this.breadcrumbs = page.locator(`xpath=//ul[${hasClass('breadcrumb')}]`);
+    this.breadcrumbItems = this.breadcrumbs.locator('xpath=.//li');
 
-    this.galleryImages = page.locator('.js-product-images-swiper img.zoom-img');
-    this.previewPopup = page.locator('.product-preview-popup');
-    this.previewActiveSlide = this.previewPopup.locator('.swiper-slide-active');
-    this.previewClose = this.previewPopup.locator('.close');
+    this.galleryImages = page.locator(`xpath=//*[${hasClass('js-product-images-swiper')}]//img[${hasClass('zoom-img')}]`);
+    this.previewPopup = page.locator(`xpath=//*[${hasClass('product-preview-popup')}]`);
+    this.previewActiveSlide = this.previewPopup.locator(`xpath=.//*[${hasClass('swiper-slide-active')}]`);
+    this.previewClose = this.previewPopup.locator(`xpath=.//*[${hasClass('close')}]`);
 
-    this.sizeChartButton = page.locator('.size-chart-btn');
-    this.sizeChartPopup = page.locator('.size-popup__container');
-    this.sizeChartClose = this.sizeChartPopup.locator('.close');
+    this.sizeChartButton = page.locator(`xpath=//*[${hasClass('size-chart-btn')}]`);
+    this.sizeChartPopup = page.locator(`xpath=//*[${hasClass('size-popup__container')}]`);
+    this.sizeChartClose = this.sizeChartPopup.locator(`xpath=.//*[${hasClass('close')}]`);
 
-    this.storePickupButton = page.locator('.store-pickup');
-    this.storePickupPopup = page.locator('.store-pickup-popup');
-    this.storePickupItems = this.storePickupPopup.locator('.store-info');
-    this.storePickupClose = this.storePickupPopup.locator('.close');
+    this.storePickupButton = page.locator(`xpath=//*[${hasClass('store-pickup')}]`);
+    this.storePickupPopup = page.locator(`xpath=//*[${hasClass('store-pickup-popup')}]`);
+    this.storePickupItems = this.storePickupPopup.locator(`xpath=.//*[${hasClass('store-info')}]`);
+    this.storePickupClose = this.storePickupPopup.locator(`xpath=.//*[${hasClass('close')}]`);
 
-    this.giftHintButton = page.getByRole('button', { name: 'Натякнути на подарунок' });
+    this.giftHintButton = page.locator(button('Натякнути на подарунок'));
 
-    this.activeColor = page.locator('.color_carousel_item.active');
+    this.activeColor = page.locator(`xpath=//*[${hasClass('color_carousel_item')}][${hasClass('active')}]`);
   }
 
   async open(url: string): Promise<Response | null> {
@@ -95,7 +96,7 @@ export class ProductPage extends BasePage {
   }
 
   size(size: string): Locator {
-    return this.page.locator(`.product_size_button[data-size="${size}"]`);
+    return this.page.locator(`xpath=//*[${hasClass('product_size_button')}][@data-size=${lit(size)}]`);
   }
 
   async selectSize(size: string): Promise<void> {
@@ -136,11 +137,11 @@ export class ProductPage extends BasePage {
   }
 
   breadcrumbLink(href: string): Locator {
-    return this.breadcrumbs.locator(`a[href="${href}"]`);
+    return this.breadcrumbs.locator(`xpath=.//a[@href=${lit(href)}]`);
   }
 
   colorItem(hrefPart: string): Locator {
-    return this.page.locator(`a.color_carousel_item[href*="${hrefPart}"]`);
+    return this.page.locator(`xpath=//a[${hasClass('color_carousel_item')}][contains(@href, ${lit(hrefPart)})]`);
   }
 
   /** Значения data-quantity у отображаемых размеров. */

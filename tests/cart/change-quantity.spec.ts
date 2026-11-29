@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, PRODUCTS } from '../../pom';
+import { test, expect, PRODUCTS, xp } from '../../pom';
 
 test.describe('Корзина без оформления заказа', () => {
   test('Изменение количества и пересчёт суммы', async ({ productPage, cartPage }) => {
@@ -18,9 +18,9 @@ test.describe('Корзина без оформления заказа', () => {
     // DOCUMENTATION: на сайте в корзине НЕТ контрола количества (+/-, select, input).
     // Единственное видимое поле ввода на странице - поиск в шапке.
     const cartRow = cartPage.firstItemRow;
-    await expect(cartRow.locator('input, select')).toHaveCount(0);
-    await expect(cartRow.locator('[class*="qty"], [class*="quantity"], [class*="plus"], [class*="minus"]')).toHaveCount(0);
-    await expect(cartRow.locator('.remove-from-cart')).toBeVisible();
+    await expect(cartRow.locator('xpath=.//input | .//select')).toHaveCount(0);
+    await expect(cartRow.locator("xpath=.//*[contains(@class, 'qty') or contains(@class, 'quantity') or contains(@class, 'plus') or contains(@class, 'minus')]")).toHaveCount(0);
+    await expect(cartRow.locator(`xpath=.//*[${xp.hasClass('remove-from-cart')}]`)).toBeVisible();
 
     // Количество меняется только повторным добавлением того же товара/размера:
     // создаётся отдельная строка, а сумма пересчитывается как N x цена.

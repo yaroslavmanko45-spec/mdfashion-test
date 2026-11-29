@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 import { SearchSuggestions } from './components/SearchSuggestions';
+import { banner, contentinfo, hasClass, searchbox } from './xpath';
 
 /** Общие элементы всех страниц: шапка с поиском и корзиной, футер. */
 export class BasePage {
@@ -17,13 +18,13 @@ export class BasePage {
 
   constructor(page: Page) {
     this.page = page;
-    this.searchbox = page.getByRole('searchbox', { name: 'Пошук', exact: true });
-    this.searchboxRu = page.getByRole('searchbox', { name: 'Поиск', exact: true });
+    this.searchbox = page.locator(searchbox('Пошук'));
+    this.searchboxRu = page.locator(searchbox('Поиск'));
     this.suggestions = new SearchSuggestions(page);
-    this.banner = page.getByRole('banner');
-    this.footer = page.getByRole('contentinfo');
-    this.headerCartLink = page.locator('header a[href="/cart/index"]');
-    this.cartCounter = page.locator('a.cart[href="/cart/index"] .counter').first();
+    this.banner = page.locator(banner());
+    this.footer = page.locator(contentinfo());
+    this.headerCartLink = page.locator(`xpath=//header//a[@href='/cart/index']`);
+    this.cartCounter = page.locator(`xpath=//a[${hasClass('cart')}][@href='/cart/index']//*[${hasClass('counter')}]`).first();
   }
 
   async goto(url: string): Promise<Response | null> {
@@ -56,7 +57,7 @@ export class BasePage {
       }
       await this.searchbox.click();
       await this.searchbox.pressSequentially(text, { delay: 50 });
-      await expect(this.page.locator('ul.search__list').first()).toBeVisible({ timeout: 8000 });
+      await expect(this.page.locator(`xpath=//ul[${hasClass('search__list')}]`).first()).toBeVisible({ timeout: 8000 });
     }).toPass({ timeout: 80_000 });
   }
 
@@ -68,6 +69,6 @@ export class BasePage {
 
   /** Иконка корзины в шапке, содержащая указанное число. */
   headerCartWithCount(count: number): Locator {
-    return this.headerCartLink.filter({ hasText: String(count) });
+    return this.page.locator(`xpath=//header//a[@href='/cart/index'][contains(normalize-space(.), '${count}')]`);
   }
 }

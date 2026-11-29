@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, env } from '../../pom';
+import { test, expect, env, xp } from '../../pom';
 
 test.describe('Поиск товара', () => {
   test('Запрос без результатов', async ({ page, homePage, searchResultsPage }) => {
@@ -13,7 +13,7 @@ test.describe('Поиск товара', () => {
     await expect(page).toHaveURL(/\/store\?s=/);
     await expect(searchResultsPage.noResultsHeading).toBeVisible();
     await expect(searchResultsPage.noResultsHint).toBeVisible();
-    await expect(page.getByText(/\d+\s*з\s*\d+\s*товар/)).toHaveCount(0);
+    await expect(page.locator(xp.byCounterText(['з']))).toHaveCount(0);
     await expect(searchResultsPage.banner).toBeVisible();
     await expect(searchResultsPage.footer).toBeVisible();
 

@@ -1,12 +1,12 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, SearchResultsPage, env } from '../../pom';
+import { test, expect, SearchResultsPage, env, xp } from '../../pom';
 
 async function softOutcome(results: SearchResultsPage) {
   // Мягкая проверка: либо счётчик результатов, либо сообщение «нічого не знайдено»
-  const counter = results.page.getByText(/\d+\s*(з|из)\s*\d+\s*товар/).first();
-  const empty = results.page.getByRole('heading', { level: 2, name: /нічого не знайдено|ничего не найдено/i });
+  const counter = results.page.locator(xp.byCounterText(['з', 'из'])).first();
+  const empty = results.page.locator(xp.headingAny(['нічого не знайдено', 'ничего не найдено'], 2));
   await expect(counter.or(empty).first()).toBeVisible();
 }
 

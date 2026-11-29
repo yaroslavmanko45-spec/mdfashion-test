@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, PRODUCTS, env } from '../../pom';
+import { test, expect, PRODUCTS, env, xp } from '../../pom';
 
 test.describe('Корзина без оформления заказа', () => {
   test('Перемещение в обране и блок «З цим товаром купують»', async ({ page, productPage, cartPage }) => {
@@ -13,7 +13,7 @@ test.describe('Корзина без оформления заказа', () => {
     await expect(cartPage.moveToFavorites).toBeVisible();
     await expect(cartPage.recommendationsHeading).toBeVisible();
     // Рекомендации приходят из рекламного фида и меняются — не привязываемся к конкретному товару.
-    const recLink = cartPage.recommendationsHeading.locator('xpath=following::a[contains(@href,"/store/")][1]');
+    const recLink = cartPage.recommendationsHeading.locator("xpath=following::a[contains(@href, '/store/')][1]");
     await expect(recLink).toBeVisible();
     const recHref = (await recLink.getAttribute('href'))!;
 
@@ -29,6 +29,6 @@ test.describe('Корзина без оформления заказа', () => {
     // Клик по рекомендации открывает карточку товара
     await recLink.click();
     await expect(page).toHaveURL(new RegExp(new URL(recHref, 'https://md-fashion.ua').pathname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator(xp.heading(undefined, { level: 1 }))).toBeVisible();
   });
 });

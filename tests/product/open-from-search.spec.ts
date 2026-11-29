@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, PRODUCTS, env } from '../../pom';
+import { test, expect, PRODUCTS, env, xp } from '../../pom';
 
 test.describe('Страница товара', () => {
   test('Переход в карточку из результатов поиска и сверка данных', async ({ page, homePage, searchResultsPage, productPage }) => {
@@ -18,7 +18,7 @@ test.describe('Страница товара', () => {
     expect(listed.name).toBe(product.name);
     expect(listed.discount).toMatch(/^-\d+%$/); // размер скидки меняется (распродажа) — не хардкодим
 
-    await card.locator('a.products-item__link').first().click();
+    await card.locator(`xpath=.//a[${xp.hasClass('products-item__link')}]`).first().click();
 
     // expect: URL и заголовок вкладки
     await expect(page).toHaveURL(new RegExp(`/store/${product.slug}`));
@@ -28,6 +28,6 @@ test.describe('Страница товара', () => {
     await expect(productPage.productTitle).toContainText(listed.name);
     await expect(productPage.priceCurrent).toHaveText(listed.price);
     await expect(productPage.oldPrice).toHaveText(listed.oldPrice);
-    await expect(page.getByText(listed.discount, { exact: true })).toBeVisible();
+    await expect(page.locator(xp.byText(listed.discount, { exact: true }))).toBeVisible();
   });
 });

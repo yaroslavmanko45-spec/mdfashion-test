@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, type Response } from '@playwright/test
 import { BasePage } from './BasePage';
 import { URLS } from './data';
 import { parsePrice } from './utils';
+import { byText, hasClass, heading, lit, textbox } from './xpath';
 
 export interface CartTotals {
   /** «Сума замовлення» — сумма старых (до скидки) цен. */
@@ -55,26 +56,27 @@ export class CartPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.heading = page.getByRole('heading', { name: 'Кошик' }).first();
-    this.itemSizes = page.locator('span.enhanced-product-size');
-    this.removeButtons = page.locator('.remove-from-cart');
-    this.confirmRemoveButton = page.locator('.exit-block__btn button:has-text("Видалити")');
-    this.firstItemRow = page.locator('.product-description').first();
-    this.orderSummaryTitle = page.getByText('Ваше замовлення').filter({ visible: true }).first();
-    this.sizeLabels = page.getByText('Розмір:');
-    this.colorLabels = page.getByText('Колір:');
+    this.heading = page.locator(heading('Кошик')).first();
+    this.itemSizes = page.locator(`xpath=//span[${hasClass('enhanced-product-size')}]`);
+    this.removeButtons = page.locator(`xpath=//*[${hasClass('remove-from-cart')}]`);
+    this.confirmRemoveButton = page.locator(`xpath=//*[${hasClass('exit-block__btn')}]//button[contains(normalize-space(.), 'Видалити')]`);
+    this.firstItemRow = page.locator(`xpath=//*[${hasClass('product-description')}]`).first();
+    this.orderSummaryTitle = page.locator(byText('Ваше замовлення')).filter({ visible: true }).first();
+    this.sizeLabels = page.locator(byText('Розмір:'));
+    this.colorLabels = page.locator(byText('Колір:'));
 
-    this.promoToggle = page.getByText('Маєте промокод?').first();
-    this.promoInput = page.getByRole('textbox', { name: 'Промокод' });
-    this.promoApplyText = page.locator('#store-promo-code-button'); // кнопка «Застосувати»
-    this.promoNotApplicableError = page.getByText('Промокод не можна застосувати до даних товарів').first();
+    this.promoToggle = page.locator(byText('Маєте промокод?')).first();
+    // В DOM два поля «Промокод» (второе скрыто); getByRole скрытые пропускал, XPath — нет, поэтому фильтр по видимости.
+    this.promoInput = page.locator(textbox('Промокод')).filter({ visible: true });
+    this.promoApplyText = page.locator(`xpath=//*[@id='store-promo-code-button']`); // кнопка «Застосувати»
+    this.promoNotApplicableError = page.locator(byText('Промокод не можна застосувати до даних товарів')).first();
 
-    this.checkoutButton = page.getByText('Оформити замовлення');
-    this.moveToFavorites = page.getByText('Перемістити в Обране').first();
-    this.recommendationsHeading = page.getByRole('heading', { name: /З цим товаром купують/ });
+    this.checkoutButton = page.locator(byText('Оформити замовлення'));
+    this.moveToFavorites = page.locator(byText('Перемістити в Обране')).first();
+    this.recommendationsHeading = page.locator(heading('З цим товаром купують'));
 
-    this.emptyMessage = page.getByText('У вашому кошику немає товарів').first();
-    this.backToShopping = page.getByText('Повернутися до покупок').first();
+    this.emptyMessage = page.locator(byText('У вашому кошику немає товарів')).first();
+    this.backToShopping = page.locator(byText('Повернутися до покупок')).first();
   }
 
   async open(): Promise<Response | null> {
@@ -101,11 +103,11 @@ export class CartPage extends BasePage {
 
   /** «1 товар», «2 товари», «3 товари» — точное совпадение. */
   itemsCountLabel(text: string): Locator {
-    return this.page.getByText(text, { exact: true });
+    return this.page.locator(byText(text, { exact: true }));
   }
 
   itemSize(size: string): Locator {
-    return this.page.locator(`span.enhanced-product-size[data-size="${size}"]`);
+    return this.page.locator(`xpath=//span[${hasClass('enhanced-product-size')}][@data-size=${lit(size)}]`);
   }
 
   async removeFirstItem(): Promise<void> {
@@ -126,8 +128,8 @@ export class CartPage extends BasePage {
 
   /** Разбирает блок «Ваше замовлення»: Сума замовлення / Загальна знижка / Всього. */
   async readTotals(): Promise<CartTotals> {
-    await this.page.getByText('Всього').first().waitFor();
-    const text = await this.page.locator('body').innerText();
+    await this.page.locator(byText('Всього')).first().waitFor();
+    const text = await this.page.locator('xpath=//body').innerText();
     const start = text.indexOf('Ваше замовлення');
     const order = start >= 0 ? text.slice(start) : text;
     const value = (label: string) => {
@@ -143,7 +145,7 @@ export class CartPage extends BasePage {
 
   /** Цены позиций: пары «старая цена грн  текущая цена грн» в списке товаров. */
   async readItemPrices(): Promise<CartItemPrice[]> {
-    const text = await this.page.locator('body').innerText();
+    const text = await this.page.locator('xpath=//body').innerText();
     const start = text.search(/\d+ товар/);
     const itemsPart = text.slice(start, text.indexOf('Ваше замовлення'));
     const priceRe = /(\d[\d\s ]*)\s*грн\s+(\d[\d\s ]*)\s*грн/g;

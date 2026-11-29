@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, PRODUCTS, parsePrice } from '../../pom';
+import { test, expect, PRODUCTS, parsePrice, xp } from '../../pom';
 
 test.describe('Корзина без оформления заказа', () => {
   test('Добавление товара с выбранным размером', async ({ page, productPage, cartPage }) => {
@@ -21,18 +21,18 @@ test.describe('Корзина без оформления заказа', () => {
     await expect(cartPage.cartCounter).toHaveText('1');
     await expect(cartPage.heading).toBeVisible();
     await expect(cartPage.itemsCountLabel('1 товар')).toBeVisible();
-    await expect(cartPage.firstItemRow.getByText(/^Tommy Hilfiger$/i)).toBeVisible();
-    await expect(page.getByText(product.name).first()).toBeVisible();
+    await expect(cartPage.firstItemRow.locator(xp.byTextIgnoreCase('Tommy Hilfiger', './/'))).toBeVisible();
+    await expect(page.locator(xp.byText(product.name)).first()).toBeVisible();
     await expect(cartPage.sizeLabels).toBeVisible();
     await expect(cartPage.colorLabels).toBeVisible();
-    await expect(page.getByText('Чорний', { exact: true }).first()).toBeVisible();
+    await expect(page.locator(xp.byText('Чорний', { exact: true })).first()).toBeVisible();
 
     // Блок «Ваше замовлення»
     await expect(cartPage.orderSummaryTitle).toBeVisible();
     const { sum, discount, total } = await cartPage.readTotals();
     expect(total).toBe(sum - discount);
     expect(total).toBe(cardPrice);
-    await expect(page.getByText(cardPriceText).first()).toBeVisible();
+    await expect(page.locator(xp.byText(cardPriceText)).first()).toBeVisible();
 
     await expect(cartPage.promoToggle).toBeVisible();
     // Кнопка «Застосувати» скрыта, пока не раскрыт блок «Маєте промокод?»

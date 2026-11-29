@@ -1,6 +1,7 @@
 import type { Locator, Page, Response } from '@playwright/test';
 import { BasePage } from './BasePage';
 import { URLS } from './data';
+import { link } from './xpath';
 
 export class HomePage extends BasePage {
   /** Ссылка «Російська» в шапке (в скрытом выпадающем меню языка). */
@@ -8,7 +9,7 @@ export class HomePage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.ruLanguageLink = page.getByRole('link', { name: 'Російська' });
+    this.ruLanguageLink = page.locator(link('Російська'));
   }
 
   async open(): Promise<Response | null> {

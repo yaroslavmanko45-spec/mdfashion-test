@@ -1,6 +1,7 @@
 import type { Locator, Page, Response } from '@playwright/test';
 import { BasePage } from './BasePage';
 import { URLS } from './data';
+import { byCounterText, byText, endsWith, hasClass, heading } from './xpath';
 
 export interface ResultCardData {
   name: string;
@@ -25,15 +26,15 @@ export class SearchResultsPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.counter = page.getByText(/\d+\s*з\s*\d+\s*товар/).first();
-    this.counterRu = page.getByText(/\d+\s*из\s*\d+\s*товар/).first();
-    this.noResultsHeading = page.getByRole('heading', { name: 'За вашим запитом нічого не знайдено' });
-    this.noResultsText = page.getByText(/нічого не знайдено/i);
-    this.noResultsHint = page.getByText('Перевірте правопис або спробуйте використовувати більш загальний запит');
-    this.showMoreButton = page.getByText('Показати ще');
-    this.productLinks = page.locator('a.products-item__link');
-    this.h1 = page.getByRole('heading', { level: 1 });
-    this.priceTexts = page.getByText('грн').filter({ visible: true }); // есть скрытый «грн» в фильтре цены
+    this.counter = page.locator(byCounterText(['з'])).first();
+    this.counterRu = page.locator(byCounterText(['из'])).first();
+    this.noResultsHeading = page.locator(heading('За вашим запитом нічого не знайдено'));
+    this.noResultsText = page.locator(byText('нічого не знайдено'));
+    this.noResultsHint = page.locator(byText('Перевірте правопис або спробуйте використовувати більш загальний запит'));
+    this.showMoreButton = page.locator(byText('Показати ще'));
+    this.productLinks = page.locator(`xpath=//a[${hasClass('products-item__link')}]`);
+    this.h1 = page.locator(heading(undefined, { level: 1 }));
+    this.priceTexts = page.locator(byText('грн')).filter({ visible: true }); // есть скрытый «грн» в фильтре цены
   }
 
   async open(query: string): Promise<Response | null> {
@@ -42,30 +43,33 @@ export class SearchResultsPage extends BasePage {
 
   /** Заголовок «Товари за запитом «<запрос>»». */
   resultsHeading(query: string): Locator {
-    return this.page.getByRole('heading', { name: `Товари за запитом «${query}»` });
+    return this.page.locator(heading(`Товари за запитом «${query}»`));
   }
 
   /** Ссылка на товар в выдаче по окончанию href (slug). */
   productLink(slug: string): Locator {
-    return this.page.locator(`a.products-item__link[href$="${slug}"]`);
+    return this.page.locator(`xpath=//a[${hasClass('products-item__link')}][${endsWith('@href', slug)}]`);
   }
 
   /** Карточка товара в выдаче по slug. */
   productCard(slug: string): Locator {
     // Карточки других цветов содержат ссылку на этот slug в карусели цветов — берём первую (собственную) карточку.
     return this.page
-      .locator('.catalogue-product')
-      .filter({ has: this.page.locator(`a.products-item__link[href$="${slug}"]`) })
+      .locator(
+        `xpath=//*[${hasClass('catalogue-product')}][.//a[${hasClass('products-item__link')}][${endsWith('@href', slug)}]]`,
+      )
       .first();
   }
 
   async readCard(card: Locator): Promise<ResultCardData> {
-    const text = async (selector: string) => (await card.locator(selector).innerText()).trim();
+    /** Текст первого потомка карточки, у которого есть все указанные классы. */
+    const text = async (...classes: string[]) =>
+      (await card.locator(`xpath=.//*[${classes.map(hasClass).join(' and ')}]`).innerText()).trim();
     return {
-      name: await text('.product-info__name'),
-      price: await text('.product-info__price__text_new'),
-      oldPrice: await text('.product-info__price__text_old'),
-      discount: await text('.product-wobler__item.sale'),
+      name: await text('product-info__name'),
+      price: await text('product-info__price__text_new'),
+      oldPrice: await text('product-info__price__text_old'),
+      discount: await text('product-wobler__item', 'sale'),
     };
   }
 

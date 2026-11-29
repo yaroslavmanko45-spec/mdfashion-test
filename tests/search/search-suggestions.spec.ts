@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, env, searchUrlPattern } from '../../pom';
+import { test, expect, env, searchUrlPattern, xp } from '../../pom';
 
 test.describe('Поиск товара', () => {
   test('Автоподсказки: отображение и переход', async ({ page, browserName, homePage, productPage }) => {
@@ -18,11 +18,11 @@ test.describe('Поиск товара', () => {
     await homePage.typeInSearch(env('SEARCH_QUERY_PARTIAL'));
     const firstItem = suggestions.firstProduct();
     await expect(firstItem).toBeVisible();
-    await expect(firstItem.locator('.brand')).toBeVisible();
-    await expect(firstItem.locator('.name')).toBeVisible();
-    await expect(firstItem.locator('.row p').first()).toContainText('грн');
-    await expect(suggestions.categories.locator('li').first()).toBeVisible();
-    await expect(suggestions.offers.locator('li').first()).toBeVisible();
+    await expect(firstItem.locator(`xpath=.//*[${xp.hasClass('brand')}]`)).toBeVisible();
+    await expect(firstItem.locator(`xpath=.//*[${xp.hasClass('name')}]`)).toBeVisible();
+    await expect(firstItem.locator(`xpath=.//*[${xp.hasClass('row')}]//p`).first()).toContainText('грн');
+    await expect(suggestions.categories.locator('xpath=.//li').first()).toBeVisible();
+    await expect(suggestions.offers.locator('xpath=.//li').first()).toBeVisible();
 
     // 2. Кликнуть по первому товару в блоке «Товари».
     const firstName = (await suggestions.firstProductName().innerText()).trim();

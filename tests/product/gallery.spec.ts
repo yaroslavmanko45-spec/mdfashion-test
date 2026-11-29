@@ -27,8 +27,8 @@ test.describe('Страница товара', () => {
     await expect(productPage.previewPopup).toBeVisible();
     const activeSlide = productPage.previewActiveSlide;
     await expect(activeSlide).toHaveAttribute('aria-label', '1 / 5');
-    await expect(activeSlide.locator('img')).toHaveAttribute('alt', new RegExp(`${product.name} 1`));
-    await expect.poll(() => ProductPage.naturalWidth(activeSlide.locator('img'))).toBeGreaterThan(0);
+    await expect(activeSlide.locator('xpath=.//img')).toHaveAttribute('alt', new RegExp(`${product.name} 1`));
+    await expect.poll(() => ProductPage.naturalWidth(activeSlide.locator('xpath=.//img'))).toBeGreaterThan(0);
 
     // Переключение на следующее фото в увеличенном просмотре
     await page.keyboard.press('ArrowRight');

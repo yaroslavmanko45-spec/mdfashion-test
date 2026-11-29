@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, env, searchUrlPattern } from '../../pom';
+import { test, expect, env, searchUrlPattern, xp } from '../../pom';
 
 test.describe('Поиск товара', () => {
   test('Поиск по существующему запросу «сукня» (Enter)', async ({ page, browserName, homePage, searchResultsPage }) => {
@@ -36,6 +36,6 @@ test.describe('Поиск товара', () => {
     await expect(searchResultsPage.counter).toBeVisible();
     await expect(searchResultsPage.showMoreButton).toBeVisible();
     await expect(searchResultsPage.priceTexts.first()).toBeVisible();
-    await expect(page.getByText(/сукня|сарафан/i).first()).toBeVisible();
+    await expect(page.locator(xp.byAnyText(['сукня', 'сарафан'])).first()).toBeVisible();
   });
 });

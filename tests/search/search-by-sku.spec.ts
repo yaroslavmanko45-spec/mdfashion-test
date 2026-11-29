@@ -1,14 +1,14 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, PRODUCTS, env, searchUrlPattern } from '../../pom';
+import { test, expect, PRODUCTS, env, searchUrlPattern, xp } from '../../pom';
 
 test.describe('Поиск товара', () => {
   test('Поиск по артикулу WW0WW46138', async ({ page, homePage, searchResultsPage }) => {
     const sku = env('SEARCH_QUERY_SKU');
     const skuLower = env('SEARCH_QUERY_SKU_LOWER');
-    const black = page.getByRole('link', { name: PRODUCTS.blackDress.name, exact: true });
-    const navy = page.getByRole('link', { name: PRODUCTS.navyDress.name, exact: true });
+    const black = page.locator(xp.link(PRODUCTS.blackDress.name, { exact: true }));
+    const navy = page.locator(xp.link(PRODUCTS.navyDress.name, { exact: true }));
 
     // 1. На главной ввести в «Пошук» «WW0WW46138» и нажать Enter.
     await homePage.open();

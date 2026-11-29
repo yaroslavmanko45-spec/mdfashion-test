@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, PRODUCTS, env } from '../../pom';
+import { test, expect, PRODUCTS, env, xp } from '../../pom';
 
 test.describe('Корзина без оформления заказа', () => {
   test('Два разных товара и итоговая сумма', async ({ page, productPage, searchResultsPage, cartPage }) => {
@@ -25,13 +25,13 @@ test.describe('Корзина без оформления заказа', () => {
     await cartPage.openWithItems();
     await expect(cartPage.cartCounter).toHaveText('2');
     await expect(cartPage.itemsCountLabel('2 товари')).toBeVisible();
-    await expect(page.getByText(product.name).first()).toBeVisible();
-    await expect(cartPage.firstItemRow.getByText(/^Tommy Hilfiger$/i)).toBeVisible();
+    await expect(page.locator(xp.byText(product.name)).first()).toBeVisible();
+    await expect(cartPage.firstItemRow.locator(xp.byTextIgnoreCase('Tommy Hilfiger', './/'))).toBeVisible();
     await expect(cartPage.itemSize('M')).toBeVisible();
     await expect(cartPage.itemSize(selectedSize)).toBeVisible();
     await expect(cartPage.sizeLabels).toHaveCount(2);
     await expect(cartPage.colorLabels).toHaveCount(2);
-    await expect(page.getByText('Чорний', { exact: true }).first()).toBeVisible();
+    await expect(page.locator(xp.byText('Чорний', { exact: true })).first()).toBeVisible();
 
     // 2. Сверить «Сума замовлення», «Загальна знижка», «Всього».
     const items = await cartPage.readItemPrices();

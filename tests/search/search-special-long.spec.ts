@@ -1,7 +1,7 @@
 // spec: specs/md-fashion-search-product-cart.md
 // seed: tests/seed.spec.ts
 
-import { test, expect, env } from '../../pom';
+import { test, expect, env, xp } from '../../pom';
 
 test.describe('Поиск товара', () => {
   test('Спецсимволы и очень длинная строка', async ({ page, homePage, searchResultsPage }) => {
@@ -12,7 +12,14 @@ test.describe('Поиск товара', () => {
       await dialog.dismiss();
     });
 
-    const serverError = page.getByText(/(500|502|503|504)\s*(Internal|Bad|Service|Gateway|Server)|Server Error/i);
+    const serverError = page.locator(
+      xp.byAnyText([
+        ...['500', '502', '503', '504'].flatMap((code) =>
+          ['Internal', 'Bad', 'Service', 'Gateway', 'Server'].map((word) => `${code} ${word}`),
+        ),
+        'Server Error',
+      ]),
+    );
 
     // 1. Поочерёдно искать спецсимволы
     const xss = env('SEARCH_QUERY_XSS');
