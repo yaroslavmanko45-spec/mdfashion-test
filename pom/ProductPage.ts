@@ -19,9 +19,22 @@ export class ProductPage extends BasePage {
   readonly addToCartButton: Locator;
   readonly addedToCartMessage: Locator;
 
-  // Хлебные крошки
+  /** Блок товара #catalog-product (крошки, фото, заголовок, цены, бейджи). */
+  readonly productBlock: Locator;
+  /** Блок бренда над заголовком (логотип; имя бренда — в атрибуте data-brand). */
+  readonly brandBlock: Locator;
+  /** Бейджи товара (скидка «-30%» и т.п.) внутри блока товара. */
+  readonly productBadges: Locator;
+
+  // Хлебные крошки (навигационная цепочка над названием товара)
   readonly breadcrumbs: Locator;
   readonly breadcrumbItems: Locator;
+  /** Ссылки всех пунктов цепочки, кроме последнего (текущий товар — без ссылки). */
+  readonly breadcrumbLinks: Locator;
+  /** Предпоследний пункт — бренд товара в его категории. */
+  readonly breadcrumbBrandLink: Locator;
+  /** Последний пункт — текущий товар. */
+  readonly breadcrumbCurrent: Locator;
 
   // Галерея и увеличенный просмотр
   readonly galleryImages: Locator;
@@ -61,8 +74,15 @@ export class ProductPage extends BasePage {
     this.addToCartButton = page.locator(`xpath=//button[${hasClass('add_to_cart_product_btn')}]`);
     this.addedToCartMessage = page.locator(byText('Додано в кошик')).first();
 
+    this.productBlock = page.locator(`xpath=//*[@id='catalog-product']`);
+    this.brandBlock = this.productBlock.locator(`xpath=.//*[${hasClass('info_header')}]/*[${hasClass('product_vendor')}]`);
+    this.productBadges = this.productBlock.locator(`xpath=.//*[${hasClass('product_wobbler')}]`);
+
     this.breadcrumbs = page.locator(`xpath=//ul[${hasClass('breadcrumb')}]`);
-    this.breadcrumbItems = this.breadcrumbs.locator('xpath=.//li');
+    this.breadcrumbItems = this.breadcrumbs.locator('xpath=./li');
+    this.breadcrumbLinks = this.breadcrumbs.locator('xpath=./li[position() < last()]/a');
+    this.breadcrumbBrandLink = this.breadcrumbs.locator('xpath=./li[last() - 1]/a');
+    this.breadcrumbCurrent = this.breadcrumbs.locator('xpath=./li[last()]');
 
     this.galleryImages = page.locator(`xpath=//*[${hasClass('js-product-images-swiper')}]//img[${hasClass('zoom-img')}]`);
     this.previewPopup = page.locator(`xpath=//*[${hasClass('product-preview-popup')}]`);

@@ -28,6 +28,8 @@ test.describe('Страница товара', () => {
     await expect(productPage.productTitle).toContainText(listed.name);
     await expect(productPage.priceCurrent).toHaveText(listed.price);
     await expect(productPage.oldPrice).toHaveText(listed.oldPrice);
-    await expect(page.locator(xp.byText(listed.discount, { exact: true }))).toBeVisible();
+    // Скидку ищем только в бейджах блока товара (#catalog-product), а не по всей странице:
+    // на странице есть рекомендации и другие карточки с такими же «-N%».
+    await expect(productPage.productBadges.locator(xp.byText(listed.discount, { exact: true, scope: './/' }))).toBeVisible();
   });
 });

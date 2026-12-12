@@ -9,4 +9,5 @@ export { SearchSuggestions } from './components/SearchSuggestions';
 export { URLS, PRODUCTS, BASE_URL, NONEXISTENT_PRODUCT_URL } from './data';
 export { parsePrice, formatPrice, formEncode, searchUrlPattern } from './utils';
 export { env } from './env';
+export { CATEGORY_URL_PATTERN, PRODUCT_URL_PATTERN, PRODUCT_URL_WITH_SKU_PATTERN, getPathname } from './urls';
 export * as xp from './xpath';
